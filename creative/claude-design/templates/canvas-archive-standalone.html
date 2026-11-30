@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<!--
+  TEMPLATE: Canvas 2D Isometric Archive UI (standalone)
+  Adapted from Evans-home archive implementation, June 2026.
+
+  Usage: copy this file, replace ARCHIVE_PANELS data, adjust layout constants.
+  This is intentionally self-contained (no ES module imports) so it works
+  both as a standalone preview AND as a debugging tool when main.js is an ES module.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<title>Archive</title>
+<style>
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+canvas { display: block; position: fixed; inset: 0; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="archive-canvas"></canvas>
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+const PANELS = [
+  { id: 'S01', label: '初遇', sub: 'FIRST ENCOUNTER',  code: 'ARC-001', stat: '已归档' },
+  { id: 'S02', label: '选择', sub: 'THE CHOICE',       code: 'ARC-002', stat: '已归档' },
+  { id: 'S03', label: '边界', sub: 'BOUNDARIES',       code: 'ARC-003', stat: '已归档' },
+  { id: 'S14', label: '此刻', sub: 'THIS MOMENT',      code: 'ARC-014', stat: '进行中' },
+  { id: 'S15', label: '——',  sub: 'CLASSIFIED',       code: 'ARC-015', stat: '机密'   },
+  // … add more
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let ac, ctx, DPR, W, H, hover = -1, archiveTime = 0, lastTs = null;
+const states = PANELS.map(() => ({ r: 0, h: 0 }));
+
+// ── LAYOUT ───────────────────────────────────────────────────────────────────
+function layout() {
+  const D = DPR, w = W * D, h = H * D;
+  return {
+    D, W: w, H: h,
+    sX: w * 0.08, sY: h * 0.20, sDx: 13 * D, sDy: 8 * D, cW: 240 * D, cH: 148 * D,
+    mX: w * 0.50, mY: h * 0.10, mW: 390 * D, mH: 240 * D,
+  };
+}
+
+// ── RESIZE ───────────────────────────────────────────────────────────────────
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  ac.style.width = W + 'px'; ac.style.height = H + 'px';
+  ac.width = Math.round(W * DPR); ac.height = Math.round(H * DPR);
+}
+
+// ── ANIMATION TICK ───────────────────────────────────────────────────────────
+function tick(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min((ts - lastTs) / 1000, 0.05);
+  lastTs = ts; archiveTime += dt;
+  PANELS.forEach((_, i) => {
+    const tgt = archiveTime > i * 0.10 ? 1 : 0;
+    states[i].r += (tgt - states[i].r) * Math.min(1, dt * 5);
+    const ht = hover === i ? 1 : 0;
+    states[i].h += (ht - states[i].h) * Math.min(1, dt * 8);
+  });
+  draw();
+  requestAnimationFrame(tick);
+}
+
+// ── DRAW ─────────────────────────────────────────────────────────────────────
+function draw() {
+  const { D, W, H, sX, sY, sDx, sDy, cW, cH, mX, mY, mW, mH } = layout();
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+
+  // Background grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 0.7 * D;
+  const st = 52 * D;
+  for (let i = -6; i < 20; i++) {
+    ctx.beginPath(); ctx.moveTo(i * st, H * 0.06); ctx.lineTo(i * st + W * 0.3, H); ctx.stroke();
+  }
+  for (let j = 0; j < 12; j++) {
+    ctx.beginPath(); ctx.moveTo(0, H * 0.18 + j * st * 0.7); ctx.lineTo(W, H * 0.06 + j * st * 0.7); ctx.stroke();
+  }
+
+  // Scatter dots
+  for (let i = 0; i < 80; i++) {
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect((Math.sin(i * 91.37) * 0.5 + 0.5) * W, (Math.sin(i * 41.91) * 0.5 + 0.5) * H, D, D);
+  }
+
+  // Stacked cards
+  const N = PANELS.length;
+  for (let i = 0; i < N; i++) {
+    const a = (0.07 + i * 0.017) * states[i].r;
+    if (a < 0.005) continue;
+    card(sX + i * sDx, sY + i * sDy, cW, cH, PANELS[i], a, 0, D, false);
+  }
+
+  // Main panel (topmost or hovered)
+  const topIdx = hover >= 0 ? hover : N - 1;
+  const topSt = states[topIdx];
+  if (topSt.r > 0.05)
+    card(mX, mY, mW, mH, PANELS[topIdx], 0.75 * topSt.r, topSt.h, D, true);
+
+  // Connection lines
+  connLine(sX + (N-1)*sDx + cW*0.5, sY + (N-1)*sDy, mX, mY + mH*0.5, 0.3, D);
+
+  // Header
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = `500 ${13 * D}px Arial, sans-serif`;
+  ctx.fillText('■  ARCHIVE SYSTEM', W * 0.05, H * 0.075);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.font = `${10 * D}px Arial, sans-serif`;
+  ctx.fillText(`${N} RECORDS · HOVER TO PREVIEW`, W * 0.05, H * 0.105);
+}
+
+// ── CARD ─────────────────────────────────────────────────────────────────────
+function card(x, y, w, h, p, a, hoverT, D, big) {
+  ctx.save();
+  ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = (hoverT > 0.1 ? 1.2 : 0.9) * D;
+  ctx.strokeRect(x, y, w, h);
+  // Tab
+  const tw = w * 0.36, th = 15 * D;
+  ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + tw, y); ctx.lineTo(x + tw + 5*D, y + th); ctx.lineTo(x, y + th);
+  ctx.closePath(); ctx.stroke();
+  // Hover glow
+  if (hoverT > 0.05) {
+    const g = ctx.createLinearGradient(x, y, x+w, y+h);
+    g.addColorStop(0, `rgba(255,255,255,${0.05 * hoverT})`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  }
+  const ta = Math.max(0, a + 0.1);
+  ctx.fillStyle = `rgba(255,255,255,${ta * 0.9})`;
+  ctx.font = `500 ${(big ? 8.5 : 7.5) * D}px Arial, sans-serif`;
+  ctx.fillText(`■ ${p.code}`, x + 9*D, y + 11*D);
+  if (big) {
+    ctx.font = `${9 * D}px Arial, sans-serif`;
+    ctx.fillStyle = `rgba(255,255,255,${ta * 0.55})`;
+    ctx.fillText(p.sub, x + 14*D, y + 34*D);
+    ctx.font = `400 ${22 * D}px 'EB Garamond', serif`;
+    ctx.fillStyle = `rgba(255,255,255,${ta})`;
+    ctx.fillText(p.label, x + 14*D, y + 64*D);
+    const sc = p.stat === '机密' ? `rgba(200,120,60,${ta})` :
+               p.stat === '进行中' ? `rgba(100,200,140,${ta})` :
+               `rgba(255,255,255,${ta * 0.45})`;
+    ctx.fillStyle = sc; ctx.font = `${8 * D}px Arial, sans-serif`;
+    ctx.fillText(p.stat, x + w - 52*D, y + 11*D);
+    dots(x + 14*D, y + 82*D, 18, 3, ta * 0.28, D);
+    ctx.strokeStyle = `rgba(255,255,255,${ta * 0.18})`; ctx.lineWidth = 0.8 * D;
+    ctx.strokeRect(x + 14*D, y + h*0.57, w - 28*D, h*0.28);
+    ellipses(x + w*0.5, y + h*0.72, ta * 0.12, D);
+  } else {
+    ctx.font = `${7.5 * D}px Arial, sans-serif`;
+    ctx.fillStyle = `rgba(255,255,255,${ta * 0.5})`;
+    ctx.fillText(p.label, x + 12*D, y + 36*D);
+    dots(x + 12*D, y + 52*D, 14, 2, ta * 0.28, D);
+  }
+  ctx.restore();
+}
+
+function dots(x, y, cols, rows, a, D) {
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      const av = a * (0.4 + Math.sin(c*0.7 + r*1.3 + archiveTime*0.8) * 0.3);
+      ctx.fillStyle = `rgba(255,255,255,${av})`;
+      ctx.fillRect(x + c*6*D, y + r*7*D, 1.1*D, 3.5*D);
+    }
+}
+
+function ellipses(cx, cy, a, D) {
+  ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 0.8 * D;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath(); ctx.ellipse(cx, cy, (32+i*12)*D, (15+i*6)*D, -0.3, 0, Math.PI*2); ctx.stroke();
+  }
+}
+
+function connLine(x1, y1, x2, y2, a, D) {
+  ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 0.8 * D;
+  ctx.setLineDash([3*D, 5*D]);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ── EVENTS ───────────────────────────────────────────────────────────────────
+function onMove(e) {
+  const { D, sX, sY, sDx, sDy, cW, cH } = layout();
+  const mx = e.clientX * D, my = e.clientY * D;
+  let hit = -1;
+  for (let i = PANELS.length - 1; i >= 0; i--) {
+    const x = sX + i*sDx, y = sY + i*sDy;
+    if (mx >= x && mx <= x+cW && my >= y && my <= y+cH) { hit = i; break; }
+  }
+  hover = hit; ac.style.cursor = hit >= 0 ? 'pointer' : 'default';
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+ac = document.getElementById('archive-canvas');
+ctx = ac.getContext('2d');
+resize();
+window.addEventListener('resize', resize);
+ac.addEventListener('mousemove', onMove);
+ac.addEventListener('click', () => {
+  if (hover >= 0) console.log('OPEN:', PANELS[hover].id, PANELS[hover].label);
+});
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

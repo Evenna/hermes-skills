@@ -1,0 +1,2 @@
+const p=require('/root/node_modules/puppeteer');(async()=>{const b=await p.launch({headless:'new',executablePath:'/root/.cache/puppeteer/chrome/linux-149.0.7827.22/chrome-linux64/chrome',args:['--no-sandbox','--allow-file-access-from-files']});
+const g=await b.newPage();await g.goto('file://'+__dirname+'/stage.html');const S=await g.evaluate(()=>window.__shots);require('fs').writeFileSync(__dirname+'/shots.json',JSON.stringify(S));await b.close()})();

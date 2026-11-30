@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黑板板书动画模板</title>
+<!--
+  可复制模板：口播视频上方叠的黑板板书动画。
+  改法：只改下方 const boards=[...] 的数据即可换内容。
+  录制透明底叠加：走 skill 主文的 Puppeteer -> qtrle/透明 WebM 流程。
+  技巧要点：粉笔颗粒=SVG feTurbulence+feDisplacementMap 滤镜；逐字浮现=setTimeout 阶梯+steps() keyframe；
+  擦除=木头擦子 transition:left 横扫，扫到哪按 getBoundingClientRect 清对应左侧的字。
+-->
+<style>
+  :root{ --chalk:#f3f0e7; --chalk-y:#ffe9a8; --chalk-b:#a8d8ff; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#1a1410;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .frame{position:relative;width:min(94vw,1180px);height:min(88vh,700px);border-radius:14px;padding:26px;
+    background:repeating-linear-gradient(92deg,#6b4a2b 0 6px,#7c5631 6px 13px,#5c3f24 13px 20px);
+    box-shadow:0 30px 80px rgba(0,0,0,.7), inset 0 0 0 3px rgba(0,0,0,.3);}
+  .board{position:relative;width:100%;height:100%;border-radius:6px;overflow:hidden;
+    background:radial-gradient(120% 140% at 50% 0%, #2f4a3f 0%, #26413a 45%, #1f3630 100%);
+    box-shadow:inset 0 0 120px rgba(0,0,0,.55), inset 0 0 0 2px rgba(0,0,0,.4);}
+  .board::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;
+    background:radial-gradient(60% 30% at 25% 30%, rgba(255,255,255,.5), transparent 70%),
+      radial-gradient(50% 25% at 72% 62%, rgba(255,255,255,.4), transparent 70%),
+      radial-gradient(70% 20% at 50% 88%, rgba(255,255,255,.35), transparent 70%);
+    mix-blend-mode:screen;filter:blur(6px);}
+  .board::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>");}
+  .content{position:absolute;inset:0;padding:44px 54px;display:flex;flex-direction:column;justify-content:center}
+  h2.title{font-size:clamp(24px,3.4vw,42px);font-weight:800;color:var(--chalk-y);margin-bottom:26px;letter-spacing:.5px;text-shadow:0 0 1px rgba(255,255,255,.35);}
+  .line{font-size:clamp(17px,2.3vw,30px);line-height:1.9;color:var(--chalk);margin:5px 0;letter-spacing:.4px;text-shadow:0 0 1px rgba(255,255,255,.3);}
+  .line.sub{color:var(--chalk-b);font-size:clamp(15px,2vw,26px)}
+  .line.big{font-weight:800;font-size:clamp(19px,2.7vw,34px);color:#fff}
+  .arrow{color:#ffb36b}
+  .div{height:2px;background:linear-gradient(90deg,transparent,rgba(243,240,231,.5),transparent);margin:16px 0;opacity:0;transition:opacity .5s}
+  .chalk{display:inline-block;opacity:0;transform:translateY(4px);-webkit-text-stroke:.4px rgba(255,255,255,.06);filter:url(#chalkTexture);}
+  .chalk.show{animation:chalkIn .55s steps(6,end) forwards;}
+  @keyframes chalkIn{0%{opacity:0;filter:url(#chalkTexture) blur(2px)}40%{opacity:.5}100%{opacity:1;transform:translateY(0);filter:url(#chalkTexture) blur(0)}}
+  .eraser{position:absolute;top:0;left:-160px;width:130px;height:100%;background:linear-gradient(180deg,#caa15f,#8a6a34);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;z-index:20;display:flex;align-items:center;justify-content:center;}
+  .eraser::after{content:"";position:absolute;bottom:8px;left:8px;right:8px;height:22px;background:#3a2c15;border-radius:4px}
+  .dust{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:19;background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.5), transparent 60%);filter:blur(8px)}
+  .hud{position:fixed;bottom:20px;left:0;right:0;display:flex;gap:12px;justify-content:center;z-index:50}
+  .btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#f3f0e7;padding:9px 20px;border-radius:24px;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)}
+  .btn:hover{background:rgba(255,255,255,.18)}
+  .dots{position:fixed;top:20px;left:0;right:0;display:flex;gap:8px;justify-content:center;z-index:50}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);transition:.3s}
+  .dot.on{background:var(--chalk-y);transform:scale(1.35)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="chalkTexture">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045 0.06" numOctaves="3" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<div class="stage"><div class="frame"><div class="board">
+  <div class="content" id="content"></div>
+  <div class="dust" id="dust"></div>
+  <div class="eraser" id="eraser"></div>
+</div></div></div>
+<div class="dots" id="dots"></div>
+<div class="hud">
+  <button class="btn" id="prev">◀ 上一块</button>
+  <button class="btn" id="replay">↺ 重播本块</button>
+  <button class="btn" id="next">下一块 ▶</button>
+  <button class="btn" id="auto">▶ 自动播放</button>
+</div>
+<script>
+// ===== 只改这个数组换内容。c: 'big'|'sub' 控样式；{div:true}=分割线；→ 会自动上色 =====
+const boards = [
+  { title:"① 标题一", lines:[
+    {t:"一句重点关键词", c:"big"},
+    {t:"普通说明行"},
+    {t:"次要行（蓝色）", c:"sub"},
+    {div:true},
+    {t:"结论行 → 带箭头"}
+  ]},
+  { title:"② 标题二", lines:[
+    {t:"A —— 说明"},
+    {t:"B —— 说明"},
+    {div:true},
+    {t:"金句一行", c:"big"}
+  ]}
+];
+// ================================================================================
+const content=document.getElementById('content'), eraser=document.getElementById('eraser'),
+      dust=document.getElementById('dust'), dotsWrap=document.getElementById('dots');
+let idx=0, playing=false, autoMode=false, timers=[];
+boards.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' on':'');dotsWrap.appendChild(d);});
+const dots=[...dotsWrap.children];
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function buildBoard(b){
+  content.innerHTML='';
+  const h=document.createElement('h2');h.className='title';h.innerHTML=`<span class="chalk">${b.title}</span>`;content.appendChild(h);
+  b.lines.forEach(l=>{
+    if(l.div){const d=document.createElement('div');d.className='div';content.appendChild(d);return;}
+    const p=document.createElement('div');p.className='line'+(l.c?' '+l.c:'');
+    p.innerHTML=`<span class="chalk">${l.t.replace(/→/g,'<span class="arrow">→</span>')}</span>`;content.appendChild(p);
+  });
+}
+function writeBoard(){
+  clearTimers();playing=true;buildBoard(boards[idx]);
+  let t=250;
+  [...content.children].forEach(node=>{
+    if(node.classList.contains('div')){const d=node;timers.push(setTimeout(()=>d.style.opacity=1,t));t+=200;return;}
+    const ch=node.querySelector('.chalk');
+    if(ch){timers.push(setTimeout(()=>ch.classList.add('show'),t));t+=(node.classList.contains('title')?700:560);}
+  });
+  timers.push(setTimeout(()=>{playing=false;if(autoMode)scheduleAuto();},t+400));
+}
+function erase(cb){
+  clearTimers();
+  eraser.style.transition='none';eraser.style.left='-160px';eraser.style.opacity='1';
+  const boardW=eraser.parentElement.clientWidth;
+  const sweeps=[boardW*0.15,boardW*0.55,boardW*0.85,boardW+160], dur=[.5,.35,.35,.45];
+  const items=[...content.querySelectorAll('.chalk')];
+  requestAnimationFrame(()=>{eraser.style.transition=`left ${dur[0]}s ease-in-out`;eraser.style.left=sweeps[0]+'px';dust.style.opacity='.6';});
+  let step=1;
+  (function nextSweep(){
+    if(step<sweeps.length){
+      eraser.style.transition=`left ${dur[step]}s ease-in-out`;eraser.style.left=sweeps[step]+'px';
+      const cutoff=sweeps[step]/boardW, br=eraser.parentElement.getBoundingClientRect();
+      items.forEach(it=>{const r=it.getBoundingClientRect();if(((r.left-br.left)/br.width)<cutoff){it.style.transition='opacity .3s';it.style.opacity='0';}});
+      step++;timers.push(setTimeout(nextSweep,dur[step-1]*1000));
+    }else{eraser.style.opacity='0';timers.push(setTimeout(()=>{dust.style.opacity='0';cb&&cb();},300));}
+  })();
+}
+function updateDots(){dots.forEach((d,i)=>d.classList.toggle('on',i===idx));}
+function next(){if(playing)return;erase(()=>{idx=idx<boards.length-1?idx+1:0;updateDots();writeBoard();});}
+function prev(){if(playing)return;if(idx>0)erase(()=>{idx--;updateDots();writeBoard();});}
+document.getElementById('next').onclick=()=>{autoMode=false;next();};
+document.getElementById('prev').onclick=()=>{autoMode=false;prev();};
+document.getElementById('replay').onclick=()=>{if(!playing){autoMode=false;writeBoard();}};
+document.getElementById('auto').onclick=(e)=>{autoMode=!autoMode;e.target.textContent=autoMode?'⏸ 停止自动':'▶ 自动播放';if(autoMode&&!playing)scheduleAuto();};
+function scheduleAuto(){clearTimers();timers.push(setTimeout(()=>{if(autoMode)next();},2600));}
+writeBoard();
+</script>
+</body>
+</html>

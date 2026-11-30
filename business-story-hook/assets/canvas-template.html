@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方案共创画布 · 养老场景 AI × 具身智能</title>
+<style>
+  :root{
+    --paper:#F2EDE0; --white:#FFFFFF;
+    --ink:#1C1A17; --ink2:#5A5550; --ink3:#8E8780;
+    --line:#E2DDD2; --line2:#D4CDBE;
+    --blue:#4A6FE0; --blues:#EEF1FB;
+    --yellow:#E0A52A; --yellows:#FBF1DC;
+    --purple:#8A6FE0; --purples:#EFEBFA;
+    --orange:#ED7E3A; --oranges:#FCEAD9;
+    --teal:#2EA098; --teals:#DEF0EE;
+    --green:#4FAA3D; --greens:#E4F1DC;
+    --red:#D14438; --reds:#FAE6E2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper)}
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);line-height:1.55;padding:18px;font-size:13px;-webkit-font-smoothing:antialiased}
+
+  .page{max-width:1400px;margin:0 auto;position:relative}
+
+  /* narrative connector (left edge dashed) */
+  .page::before{content:"";position:absolute;left:-2px;top:120px;bottom:90px;
+    border-left:2px dashed #C4BDA9;pointer-events:none}
+  .page::after{content:"";position:absolute;left:-5px;bottom:60px;width:8px;height:8px;
+    border-radius:50%;background:#C4BDA9}
+
+  /* ── HEADER ── */
+  .hdr{background:var(--white);border:1px solid var(--line);border-radius:10px;
+    padding:16px 20px 14px 36px;margin-bottom:14px;position:relative;overflow:hidden}
+  .hdr-tab{position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--yellow)}
+  .hdr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+  .hdr h1{font-size:19px;font-weight:700;letter-spacing:.5px;color:var(--ink)}
+  .hdr-tag{font-size:11.5px;color:var(--ink3);margin-top:6px;max-width:680px;line-height:1.6}
+  .hdr-right{text-align:right;font-size:10.5px;color:var(--ink3);letter-spacing:.5px;margin-top:2px}
+  .legend{display:flex;gap:6px;margin-top:8px;justify-content:flex-end;align-items:center}
+  .legend .lg{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2)}
+  .legend .sq{width:12px;height:12px;border-radius:2px}
+  .meta-row{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+  .meta-row .m label{display:block;font-size:10.5px;color:var(--ink3);letter-spacing:1px;margin-bottom:2px}
+  .meta-row .f{border:none;border-bottom:1.5px solid var(--line);background:transparent;padding:3px 0;
+    color:var(--ink3);font-size:12.5px;min-height:20px;width:100%;outline:none}
+  .meta-row .f.filled{color:var(--ink);border-bottom-color:var(--ink2)}
+
+  /* ── ZONE BASE ── */
+  .zones{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto auto;gap:14px}
+  @media(max-width:1100px){.zones{grid-template-columns:1fr;grid-template-rows:auto}}
+  .zone{background:var(--white);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .z1{grid-column:1/span 2;grid-row:1}
+  .z2{grid-column:3/span 2;grid-row:1}
+  .z3{grid-column:5/span 2;grid-row:1}
+  .z4{grid-column:5/span 2;grid-row:2}
+  .z5{grid-column:3/span 2;grid-row:2}
+  .z6{grid-column:1/span 2;grid-row:2}
+  @media(max-width:1100px){.z1,.z2,.z3,.z4,.z5,.z6{grid-column:1;grid-row:auto}}
+
+  .z-head{color:var(--white);padding:10px 14px;display:flex;align-items:center;gap:10px;position:relative}
+  .z-num{width:26px;height:26px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+  .z1 .z-head{background:var(--blue)}   .z1 .z-num{color:var(--blue);border:2px solid var(--blue)}
+  .z2 .z-head{background:var(--yellow)} .z2 .z-num{color:var(--yellow);border:2px solid var(--yellow)}
+  .z3 .z-head{background:var(--purple)} .z3 .z-num{color:var(--purple);border:2px solid var(--purple)}
+  .z4 .z-head{background:var(--orange)} .z4 .z-num{color:var(--orange);border:2px solid var(--orange)}
+  .z5 .z-head{background:var(--teal)}   .z5 .z-num{color:var(--teal);border:2px solid var(--teal)}
+  .z6 .z-head{background:var(--green)}  .z6 .z-num{color:var(--green);border:2px solid var(--green)}
+  .z-title{font-size:14px;font-weight:700;line-height:1.1}
+  .z-title small{display:block;font-size:11px;font-weight:400;opacity:.92;margin-top:1px;letter-spacing:.5px}
+  .z-tag{margin-left:auto;font-size:10.5px;opacity:.88;letter-spacing:.5px}
+  .z-body{padding:12px 14px 14px;flex:1;display:flex;flex-direction:column;gap:10px}
+
+  /* ── BLOCK (label tab + input) ── */
+  .blk{display:flex;flex-direction:column;gap:5px}
+  .tab{display:inline-block;padding:3px 10px;border-radius:3px 3px 0 0;font-size:11.5px;font-weight:600;color:#fff;align-self:flex-start;line-height:1.4}
+  .tab.t1{background:var(--blue)} .tab.t2{background:var(--yellow);color:#fff}
+  .tab.t3{background:var(--purple)} .tab.t4{background:var(--orange)}
+  .tab.t5{background:var(--teal)} .tab.t6{background:var(--green)}
+  .tab.tR{background:var(--red)} .tab.tBL{background:var(--blue)}
+  .box{background:#fff;border:1px solid var(--line);border-radius:0 6px 6px 6px;padding:8px 10px;min-height:36px}
+  .hint{color:var(--ink3);font-size:11px;line-height:1.6;margin-bottom:4px;letter-spacing:.3px}
+  .f{border:none;outline:none;width:100%;font-size:12.5px;color:var(--ink);background:transparent;line-height:1.6;min-height:18px}
+  .f::placeholder{color:var(--ink3);opacity:.6}
+  /* 多行字段：内容超长可上下滚动，统一无拖拽手柄、限高 */
+  textarea.f{resize:none;overflow-y:auto;min-height:36px;max-height:96px;display:block}
+  textarea.f::-webkit-scrollbar{width:6px}
+  textarea.f::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
+
+  /* drop zone (big card with +) */
+  .drop{background:#fff;border:2px dashed var(--line2);border-radius:8px;padding:14px 8px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px;color:var(--ink3);font-size:11px;text-align:center;position:relative}
+  .drop .plus{width:42px;height:42px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;line-height:1}
+  .drop .lbl{font-size:10.5px;margin-top:4px;opacity:.7}
+  .drop.d-blue{color:var(--blue);background:var(--blues)}
+  .drop.d-yellow{color:var(--yellow);background:var(--yellows)}
+  .drop.d-red{color:var(--red);background:var(--reds)}
+  .drop.d-teal{color:var(--teal);background:var(--teals)}
+  .drop .pill{position:absolute;top:7px;right:7px;background:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1;border:2px solid currentColor;color:currentColor;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+  /* ── 主视觉 slot（AI 生成图自动贴入 drop 区，命名约定 images/<slot>.png）── */
+  .vis{position:absolute;inset:0;border-radius:8px;background-size:cover;background-position:center;display:none}
+  .vis.loaded{display:block;cursor:zoom-in}
+  .drop.has-vis>*:not(.pill):not(.vis):not(textarea){display:none}
+  .drop.has-vis textarea{position:relative;z-index:2;background:rgba(255,255,255,.94)}
+
+  /* three needs */
+  .needs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .need .box{min-height:50px}
+
+  /* row2 (side by side) */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* ── EMPATHIZE (S) ── */
+  .z1 .body-row{display:grid;grid-template-columns:140px 1fr;gap:10px}
+
+  /* ── DEFINE (T) ── */
+  .z2 .body-row{display:grid;grid-template-columns:140px 1fr;gap:10px}
+
+  /* ── EXPLORE (M) ── */
+  .z3 .paths{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .path .box{min-height:50px}
+  .path .pr{border-top:1px dashed var(--line2);padding-top:5px;margin-top:6px;font-size:10.5px;color:var(--ink3)}
+  .z3 .bottom-row{display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:start}
+  .z3 .bottom-row .left{display:flex;flex-direction:column;gap:10px}
+  .faults{background:var(--reds);border:1.5px dashed var(--red);border-radius:6px;padding:8px 10px}
+  .faults .ftitle{color:var(--red);font-size:11.5px;font-weight:600;margin-bottom:5px}
+  .faults .frow{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;font-size:11px;color:var(--ink2)}
+  .faults .frow label{display:flex;align-items:center;gap:4px}
+
+  /* ── DESIGN (3x6 matrix) ── */
+  .z4 .matrix{display:grid;grid-template-columns:74px repeat(6,1fr);grid-template-rows:42px repeat(3,1fr);gap:4px;margin-top:6px}
+  .mhead{background:var(--orange);color:#fff;font-size:10.5px;line-height:1.3;font-weight:600;display:flex;align-items:center;justify-content:center;border-radius:4px;position:relative;padding:3px 4px;text-align:center;overflow:hidden}
+  .mhead.red{background:var(--red)}
+  .mhead.drop-h{background:var(--orange);border:2px dashed #fff;outline:2px dashed var(--orange);outline-offset:-4px}
+  .mrow{font-size:10.5px;color:var(--ink2);display:flex;align-items:center;padding:0 6px;background:var(--oranges);border-radius:3px;font-weight:600;color:var(--orange)}
+  .mcell{background:#fff;border:1px solid var(--line);border-radius:4px;padding:4px 6px;min-height:48px;font-size:11.5px;color:var(--ink3)}
+  .mcell input{border:none;outline:none;width:100%;height:100%;font-size:11.5px;background:transparent;color:var(--ink)}
+  .mcell.red{background:var(--reds);border-color:var(--red)}
+  .mcell.drop-cell{background:var(--oranges);border:2px dashed var(--orange)}
+  .z4 .gov{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
+  .z4 .gov .tab.tBL{background:var(--blue)}
+  .z4 .gov .tab.tR{background:var(--red)}
+  .z4 .gov .tab.t4{background:var(--orange)}
+  .z4 .discipline{font-size:10.5px;color:var(--red);text-align:right;margin-top:4px;font-weight:600;letter-spacing:.3px}
+
+  /* ── TECH (A cards + 5 flow) ── */
+  .z5 .acards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .acard .drop{min-height:120px}
+  .z5 .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:4px 0 2px}
+  .fbox{background:var(--teals);border:1.5px solid var(--teal);color:var(--teal);font-size:10.5px;font-weight:600;padding:6px 4px;text-align:center;border-radius:4px;position:relative}
+  .fbox:not(:last-child)::after{content:"▶";position:absolute;right:-7px;top:50%;transform:translateY(-50%);color:var(--teal);font-size:9px;z-index:2;background:var(--white);width:12px;height:12px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .z5 .ai3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .ai3 .tab.t5{background:var(--teal)}
+  .ai3 .tab.tR{background:var(--red)}
+  .ai3 .tab.t4{background:var(--orange)}
+  .z5 .data-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .z5 .data-row .tab.tBL{background:var(--blue)}
+
+  /* ── IMPACT ── */
+  .z6 .vals{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:8px}
+  .z6 .vals .tab.t6{background:var(--green)}
+  .z6 .vals .tab.tR{background:var(--red)}
+  .z6 table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:2px}
+  .z6 th{background:var(--greens);color:var(--green);padding:5px 6px;text-align:left;font-weight:600;font-size:10.5px;letter-spacing:.3px;border:1px solid var(--line)}
+  .z6 td{border:1px solid var(--line);padding:4px 6px;color:var(--ink3);vertical-align:top;min-width:60px}
+  .z6 td input{border:none;outline:none;width:100%;font-size:11.5px;background:transparent;color:var(--ink)}
+  .z6 .cond-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .z6 .go{background:var(--greens);border:1.5px solid var(--green);border-radius:6px;padding:8px 10px}
+  .z6 .stop{background:var(--reds);border:1.5px solid var(--red);border-radius:6px;padding:8px 10px}
+
+  /* ── PAGE FOOTER (black bar) ── */
+  .page-foot{background:#1A1A1A;color:#fff;text-align:center;padding:8px 16px;border-radius:0 0 10px 10px;font-size:11.5px;letter-spacing:.5px;margin-top:-4px}
+  .page-foot b{font-weight:600}
+
+  /* edge arrows between zones (subtle) */
+  .arrow-r{position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:#999;font-size:14px;z-index:3;background:var(--paper);width:10px;text-align:center}
+  .arrow-l{position:absolute;left:-12px;top:50%;transform:translateY(-50%);color:#999;font-size:14px;z-index:3;background:var(--paper);width:10px;text-align:center}
+  .arrow-d{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);color:var(--red);font-size:18px;z-index:3;background:var(--paper);width:14px;text-align:center;line-height:1}
+
+  /* ── 自适应与截断 ── */
+  .blk,.box,.mcell,.path,.need,.acard,.go,.stop,.mhead,.mrow,.fbox,.z-title{min-width:0}
+  .tab,.fbox,.mrow,.lbl,.z-title,.z-title small,.z-tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .hint,.hdr-tag,.hdr h1,.hdr-tag{overflow-wrap:anywhere;word-break:break-word}
+  .f{overflow-wrap:anywhere;word-break:break-word}
+  .drop .lbl{overflow-wrap:anywhere}
+
+  /* ── 悬停提示 tooltip ── */
+  .tip{position:fixed;z-index:9999;max-width:360px;background:rgba(26,26,26,.96);color:#fff;
+    padding:9px 12px;border-radius:8px;font-size:12px;line-height:1.6;pointer-events:none;
+    box-shadow:0 6px 24px rgba(0,0,0,.28);word-break:break-word;white-space:pre-wrap;
+    opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease}
+  .tip.show{opacity:1;transform:translateY(0)}
+/* ── 主视觉点击放大 lightbox（格子只放缩略图，点击看原图）── */
+  .lightbox{position:fixed;inset:0;background:rgba(15,15,15,.78);z-index:10000;display:none;
+    align-items:center;justify-content:center;cursor:zoom-out}
+  .lightbox.show{display:flex}
+  .lightbox img{max-width:92vw;max-height:86vh;border-radius:10px;box-shadow:0 12px 60px rgba(0,0,0,.55);background:#fff}
+  .lightbox .lb-cap{position:fixed;bottom:4vh;left:50%;transform:translateX(-50%);color:#fff;
+    font-size:13px;background:rgba(0,0,0,.55);padding:6px 16px;border-radius:20px;letter-spacing:.5px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══════ HEADER ═══════ -->
+  <div class="hdr">
+    <div class="hdr-tab"></div>
+    <div class="hdr-top">
+      <div>
+        <h1>养老场景 AI × 具身智能｜一页式方案共创地图</h1>
+        <p class="hdr-tag">从卡片出发，形成可讲述、可落地、可验证且有人工兜底的完整方案 · 团队共同填写，可缩印 70×105mm</p>
+        <div class="meta-row">
+          <div class="m"><label>团队</label><input class="f" id="team" placeholder="—— 小组名 ——"></div>
+          <div class="m"><label>方案名</label><input class="f" id="project" placeholder="—— 方案名 ——"></div>
+          <div class="m"><label>日期</label><input class="f" id="date" placeholder="—— 年 月 日 ——"></div>
+          <div class="m"><label>主讲人</label><input class="f" id="speaker" placeholder="—— 主讲 ——"></div>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div>卡片放置规则｜建议缩印 70×105 mm</div>
+        <div class="legend">
+          <div class="lg"><span class="sq" style="background:var(--blue)"></span>○故事卡→1</div>
+          <div class="lg"><span class="sq" style="background:var(--yellow)"></span>○任务卡→2</div>
+          <div class="lg"><span class="sq" style="background:var(--red)"></span>○时刻卡→3/4</div>
+          <div class="lg"><span class="sq" style="background:var(--teal)"></span>○能力卡→5</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ ZONES (3×2 snake) ═══════ -->
+  <div class="zones">
+
+    <!-- ── ① EMPATHIZE (S) ── -->
+    <section class="zone z1">
+      <div class="z-head">
+        <div class="z-num">1</div>
+        <div class="z-title">Empathize<small>理解人和真实场景</small></div>
+        <div class="z-tag">从故事卡开始</div>
+      </div>
+      <div class="z-body">
+        <div class="body-row">
+          <div class="blk">
+            <div class="drop d-blue">
+              <span class="pill">S</span>
+              <div class="vis" data-slot="s-scene"></div>
+              <div class="plus">+</div>
+              <div style="color:var(--ink2);font-size:11px;margin-top:6px">把实体卡贴在这里</div>
+              <div class="lbl">建议选1张主故事卡</div>
+            </div>
+            <div class="box" style="margin-top:6px;background:var(--blues);border:1px solid var(--blue)">
+              <div class="hint" style="color:var(--blue)">老人情景故事卡 · 核心</div>
+              <textarea class="f" id="s-card" rows="2" placeholder="1 句话讲这个老人的故事"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="blk">
+              <span class="tab t1">核心人物与关键相关者</span>
+              <div class="box"><div class="hint">老人是谁？家属、护理员、社区角色分别在意什么？</div>
+                <textarea class="f" id="s-stake" rows="2" placeholder="—— 写 3 方视角 ——"></textarea></div>
+            </div>
+            <div class="blk">
+              <span class="tab t1">时间 · 地点 · 触发事件</span>
+              <div class="box"><div class="hint">事件发生前、发生中、处理后分别发生了什么？</div>
+                <textarea class="f" id="s-when" rows="2" placeholder="—— 时间 / 地点 / 触发 ——"></textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="blk">
+          <span class="tab t1">证据与假设</span>
+          <div class="box"><div class="hint">写 2-3 条原话/观察/记录；没有证据的内容标"待验证"。</div>
+            <textarea class="f" id="s-evidence" rows="2" placeholder="① ……（□事实 □假设）  ② ……  ③ ……"></textarea></div>
+        </div>
+
+        <div class="needs">
+          <div class="blk need"><span class="tab t1">功能需求</span><div class="box"><div class="hint">老人真正想完成什么？</div><textarea class="f" id="s-need-f" rows="2" placeholder="——"></textarea></div></div>
+          <div class="blk need"><span class="tab t5">情绪需求</span><div class="box"><div class="hint">他担心、抗拒或期待什么？</div><textarea class="f" id="s-need-e" rows="2" placeholder="——"></textarea></div></div>
+          <div class="blk need"><span class="tab tR">自主与尊严</span><div class="box"><div class="hint">最不愿牺牲什么？</div><textarea class="f" id="s-need-d" rows="2" placeholder="——"></textarea></div></div>
+        </div>
+
+        <div class="blk">
+          <span class="tab tR">一句共情洞察</span>
+          <div class="box" style="background:var(--reds);border:1.5px dashed var(--red)">
+            <div class="hint" style="color:var(--red)">因为 ____，所以真正的问题不是 ____，而是 ____。不可妥协边界：____。</div>
+            <textarea class="f" id="s-insight" rows="2" placeholder="—— 共情洞察 ——"></textarea></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ② DEFINE (T) ── -->
+    <section class="zone z2">
+      <div class="z-head">
+        <div class="z-num">2</div>
+        <div class="z-title">Define user / problem<small>定义用户与问题</small></div>
+        <div class="z-tag">锁定根因与边界</div>
+      </div>
+      <div class="z-body">
+        <div class="body-row">
+          <div class="blk">
+            <div class="drop d-yellow">
+              <span class="pill">T</span>
+              <div class="vis" data-slot="t-structure"></div>
+              <div class="plus">+</div>
+              <div style="color:var(--ink2);font-size:11px;margin-top:6px">把实体卡贴在这里</div>
+              <div class="lbl">固定本组共创命题</div>
+            </div>
+            <div class="box" style="margin-top:6px;background:var(--yellows);border:1px solid var(--yellow)">
+              <div class="hint" style="color:var(--yellow)">任务卡 · 句式不可改</div>
+              <textarea class="f" id="t-card" rows="3" placeholder="[目标人物] 在 [具体场景] 需要 [目标]，但受到 [阻碍]，导致 [后果]。"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="blk">
+              <span class="tab t2">问题陈述</span>
+              <div class="box"><div class="hint">[目标人物]最具体的需求和真实渴望，例如延期满足、负担过重等。</div>
+                <input class="f" id="t-problem" placeholder="—— 问题陈述 ——"></div>
+            </div>
+            <div class="blk">
+              <span class="tab t2">介入的关键时刻</span>
+              <div class="box"><div class="hint">直接进入人、场景、故事的关键因素。</div>
+                <input class="f" id="t-moment" placeholder="—— 关键时刻 ——"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="blk">
+          <span class="tab t2">设计命题｜How might we…</span>
+          <div class="box"><div class="hint">我们如何能够 ____，同时不牺牲老人的 ____？</div>
+            <input class="f" id="t-hmw" placeholder="—— HMW ——"></div>
+        </div>
+
+        <div class="row2">
+          <div class="blk"><span class="tab t2">根因</span><div class="box"><div class="hint">主要来自人、流程、空间、信息还是设备？</div>
+            <input class="f" id="t-root" placeholder="—— 根因归属 ——"></div></div>
+          <div class="blk"><span class="tab t2">成功标准</span><div class="box"><div class="hint">改善后应出现什么可观察变化？</div>
+            <input class="f" id="t-success" placeholder="—— 成功标准 ——"></div></div>
+        </div>
+
+        <div class="blk">
+          <span class="tab tR">边界与优先验证</span>
+          <div class="box" style="background:var(--reds);border:1.5px dashed var(--red)">
+            <div class="hint" style="color:var(--red)">本次解决 ____；暂不解决 ____。最可能让方案不成立的假设是 ____。</div>
+            <textarea class="f" id="t-boundary" rows="2" placeholder="—— 边界 / 优先验证假设 ——"></textarea></div>
+        </div>
+      </div>
+      <div class="arrow-l">◀</div>
+    </section>
+
+    <!-- ── ③ EXPLORE (M) ── -->
+    <section class="zone z3">
+      <div class="z-head">
+        <div class="z-num">3</div>
+        <div class="z-title">Explore<small>探索可能方案</small></div>
+        <div class="z-tag">先发散，再选方向</div>
+      </div>
+      <div class="z-body">
+        <div class="paths">
+          <div class="blk path"><span class="tab t3">A｜无AI路径</span><div class="box"><div class="hint">先从人员、流程或空间改善</div>
+            <input class="f" id="path-a" placeholder="—— 方案描述 ——">
+            <div class="pr">用户价值□□□ 实施□□□ 安全□□□ 成本□□□</div>
+            <input class="f" id="path-a-r" placeholder="淘汰理由：……"></div></div>
+          <div class="blk path"><span class="tab t3">B｜AI辅助路径</span><div class="box"><div class="hint">识别、提示、摘要或决策支持</div>
+            <input class="f" id="path-b" placeholder="—— 方案描述 ——">
+            <div class="pr">用户价值□□□ 实施□□□ 安全□□□ 成本□□□</div>
+            <input class="f" id="path-b-r" placeholder="淘汰理由：……"></div></div>
+          <div class="blk path"><span class="tab t3">C｜AI＋具身路径</span><div class="box"><div class="hint">传感器/机器人与人员协作</div>
+            <input class="f" id="path-c" placeholder="—— 方案描述 ——">
+            <div class="pr">用户价值□□□ 实施□□□ 安全□□□ 成本□□□</div>
+            <input class="f" id="path-c-r" placeholder="淘汰理由：……"></div></div>
+        </div>
+
+        <div class="blk">
+          <span class="tab t3">快速比较</span>
+          <div class="box"><div class="hint">为三个方向各打分：用户价值 □□□ 可实施性 □□□ 安全性 □□□ 成本 □□□。说明淘汰理由。</div>
+            <textarea class="f" id="path-compare" rows="2" placeholder="—— 比较结论 ——"></textarea></div>
+        </div>
+
+        <div class="bottom-row">
+          <div class="left">
+            <div class="blk" style="background:var(--purples);border:1px solid var(--purple);border-radius:6px;padding:8px 10px">
+              <span class="tab t3">选定方向</span>
+              <div class="box" style="border:1px solid var(--purple);min-height:40px">
+                <div class="hint">最终选择/组合哪条路径？它为什么更适合这个老人和场景？</div>
+                <textarea class="f" id="m-choice" rows="2" placeholder="—— 选定路径 + 理由 ——"></textarea></div>
+            </div>
+            <div class="faults">
+              <div class="ftitle">⚠ 压力测试故障注入</div>
+              <div class="frow">
+                <label><input type="checkbox" id="fault-fp"> 误报</label>
+                <label><input type="checkbox" id="fault-miss"> 漏报</label>
+                <label><input type="checkbox" id="fault-net"> 断网</label>
+                <label><input type="checkbox" id="fault-block"> 设备受阻</label>
+                <label><input type="checkbox" id="fault-reject"> 老人拒绝</label>
+                <label><input type="checkbox" id="fault-nobody"> 无人响应</label>
+              </div>
+              <textarea class="f" id="fault-note" rows="2" placeholder="逐一回答：老人处于什么状态？谁发现？多久？—— 答：……" style="margin-top:4px;border-top:1px dashed var(--red);padding-top:4px"></textarea>
+            </div>
+          </div>
+          <div class="drop d-red" style="min-height:280px">
+            <span class="pill">M</span>
+            <div class="vis" data-slot="m-moment"></div>
+            <div class="plus">+</div>
+            <div style="color:var(--red);font-size:11px;font-weight:600;margin-top:6px">抽 1 张红卡</div>
+            <div style="color:var(--ink2);font-size:10.5px">方案必须过这一关</div>
+            <div class="lbl">把实体卡贴在这里<br>Explore→Design 过渡区</div>
+            <textarea class="f" id="m-card" rows="3" placeholder="—— M 时刻 + 红卡降级 ——" style="margin-top:8px;border-top:1px dashed var(--red);padding-top:4px;color:var(--ink);font-size:11.5px"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-d">▼</div>
+    </section>
+
+    <!-- ── ④ DESIGN (3x6 matrix + 3 governance) ── -->
+    <section class="zone z4">
+      <div class="z-head">
+        <div class="z-num">4</div>
+        <div class="z-title">Design solution<small>设计完整服务闭环</small></div>
+        <div class="z-tag">让关键时刻可被接住</div>
+      </div>
+      <div class="z-body">
+        <div class="row2">
+          <div class="blk"><span class="tab t4">方案名称</span><div class="box"><input class="f" id="d-name" placeholder="—— 产品/方案名 ——"></div></div>
+          <div class="blk"><span class="tab t4">一句话价值</span><div class="box"><div class="hint">我们为 ____，在 ____ 时，通过 ____，带来 ____。</div>
+            <input class="f" id="d-value" placeholder="—— 一句话价值 ——"></div></div>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px;font-weight:600;color:var(--ink2);margin-top:6px">六步服务闭环 / 故事板</div>
+          <div class="matrix">
+            <!-- row 1: headers -->
+            <div></div>
+            <div class="mhead drop-h">+ 1 触发</div>
+            <div class="mhead">2 感知</div>
+            <div class="mhead">3 理解/判断</div>
+            <div class="mhead">4 提示/行动</div>
+            <div class="mhead red">5 人工接管</div>
+            <div class="mhead">6 恢复/记录</div>
+            <!-- row 2: 老人体验 -->
+            <div class="mrow">老人体验</div>
+            <div class="mcell drop-cell"><input id="d-c1-r1" placeholder="把触发卡贴这里"></div>
+            <div class="mcell"><input id="d-c2-r1" placeholder="——"></div>
+            <div class="mcell"><input id="d-c3-r1" placeholder="——"></div>
+            <div class="mcell"><input id="d-c4-r1" placeholder="——"></div>
+            <div class="mcell red"><input id="d-c5-r1" placeholder="——"></div>
+            <div class="mcell"><input id="d-c6-r1" placeholder="——"></div>
+            <!-- row 3: 触点·AI设备 -->
+            <div class="mrow">触点 / AI 设备</div>
+            <div class="mcell drop-cell"><input id="d-c1-r2" placeholder="——"></div>
+            <div class="mcell"><input id="d-c2-r2" placeholder="——"></div>
+            <div class="mcell"><input id="d-c3-r2" placeholder="——"></div>
+            <div class="mcell"><input id="d-c4-r2" placeholder="——"></div>
+            <div class="mcell red"><input id="d-c5-r2" placeholder="——"></div>
+            <div class="mcell"><input id="d-c6-r2" placeholder="——"></div>
+            <!-- row 4: 人工责任人 -->
+            <div class="mrow">人工责任人</div>
+            <div class="mcell drop-cell"><input id="d-c1-r3" placeholder="——"></div>
+            <div class="mcell"><input id="d-c2-r3" placeholder="——"></div>
+            <div class="mcell"><input id="d-c3-r3" placeholder="——"></div>
+            <div class="mcell"><input id="d-c4-r3" placeholder="——"></div>
+            <div class="mcell red"><input id="d-c5-r3" placeholder="——"></div>
+            <div class="mcell"><input id="d-c6-r3" placeholder="——"></div>
+          </div>
+        </div>
+
+        <div class="gov">
+          <div class="blk"><span class="tab tBL">同意与退出</span><div class="box"><div class="hint">如何授权、拒绝、暂停、撤回？拒绝技术是否影响基本服务？</div>
+            <textarea class="f" id="gov-consent" rows="2" placeholder="——"></textarea></div></div>
+          <div class="blk"><span class="tab tR">人工确认点</span><div class="box"><div class="hint">哪些决定绝不能自动完成？谁有最终决定权？</div>
+            <textarea class="f" id="gov-confirm" rows="2" placeholder="——"></textarea></div></div>
+          <div class="blk"><span class="tab t4">失败降级与方案修改</span><div class="box"><div class="hint">误报/漏报/断网后进入什么安全状态？红卡测试后改什么？</div>
+            <textarea class="f" id="gov-fallback" rows="2" placeholder="——"></textarea></div></div>
+        </div>
+
+        <div class="discipline">汇报顺序：1→2→3→4→5→6 ｜ 事实注明来源，推测标"待验证"</div>
+      </div>
+      <div class="arrow-l">◀</div>
+    </section>
+
+    <!-- ── ⑤ TECHNOLOGIES (A cards + flow + AI 3 + data) ── -->
+    <section class="zone z5">
+      <div class="z-head">
+        <div class="z-num">5</div>
+        <div class="z-title">Technologies (Data)<small>技术、数据与人工边界</small></div>
+        <div class="z-tag">能力卡在方案成形后进入</div>
+      </div>
+      <div class="z-body">
+        <div class="acards">
+          <div class="acard"><div class="drop d-teal"><span class="pill">A</span><div class="vis" data-slot="a-product-1"></div><div class="plus">+</div><div style="color:var(--ink2);font-size:10.5px;margin-top:4px">把实体卡贴在这里</div><div class="lbl">组合能力 1</div></div></div>
+          <div class="acard"><div class="drop d-teal"><span class="pill">A</span><div class="vis" data-slot="a-product-2"></div><div class="plus">+</div><div style="color:var(--ink2);font-size:10.5px;margin-top:4px">把实体卡贴在这里</div><div class="lbl">组合能力 2</div></div></div>
+          <div class="acard"><div class="drop d-teal"><span class="pill">A</span><div class="vis" data-slot="a-product-3"></div><div class="plus">+</div><div style="color:var(--ink2);font-size:10.5px;margin-top:4px">把实体卡贴在这里</div><div class="lbl">组合能力 3</div></div></div>
+          <div class="acard"><div class="drop d-teal"><span class="pill">A</span><div class="vis" data-slot="a-product-4"></div><div class="plus">+</div><div style="color:var(--ink2);font-size:10.5px;margin-top:4px">把实体卡贴在这里</div><div class="lbl">组合能力 4</div></div></div>
+        </div>
+
+        <div class="flow">
+          <div class="fbox">触发 / 采集</div>
+          <div class="fbox">处理 / AI</div>
+          <div class="fbox">提示 / 行动</div>
+          <div class="fbox">人工确认</div>
+          <div class="fbox">记录 / 复盘</div>
+        </div>
+
+        <div class="ai3">
+          <div class="blk"><span class="tab t5">AI 能做</span><div class="box"><div class="hint">只写识别、提示、建议或受控执行。</div>
+            <textarea class="f" id="ai-can" rows="2" placeholder="——"></textarea></div></div>
+          <div class="blk"><span class="tab tR">AI 不能做</span><div class="box"><div class="hint">诊断、调药、护理等级及高风险动作等。</div>
+            <textarea class="f" id="ai-cannot" rows="2" placeholder="——"></textarea></div></div>
+          <div class="blk"><span class="tab t4">人工接管</span><div class="box"><div class="hint">告警给谁？多久确认/到场？无人响应如何升级？</div>
+            <textarea class="f" id="ai-handoff" rows="2" placeholder="——"></textarea></div></div>
+        </div>
+
+        <div class="data-row">
+          <div class="blk"><span class="tab tBL">最小数据与隐私</span><div class="box"><div class="hint">采什么/为何必要/谁能看/保存多久/如何删除？老人如何知情、拒绝和撤回？</div>
+            <textarea class="f" id="data-min" rows="2" placeholder="——"></textarea></div></div>
+          <div class="blk"><span class="tab t5">系统连接与故障安全</span><div class="box"><div class="hint">需对接谁？误报、漏报、断网、离线、机器人受阻时，线下流程是什么？</div>
+            <textarea class="f" id="fail-safe" rows="2" placeholder="——"></textarea></div></div>
+        </div>
+      </div>
+      <div class="arrow-l">◀</div>
+      <div class="arrow-r">▶</div>
+    </section>
+
+    <!-- ── ⑥ IMPACT (values + metrics + pilot + conditions + evidence) ── -->
+    <section class="zone z6">
+      <div class="z-head">
+        <div class="z-num">6</div>
+        <div class="z-title">Impact<small>价值与试点验证</small></div>
+        <div class="z-tag">终点也是下一轮起点</div>
+      </div>
+      <div class="z-body">
+        <div class="vals">
+          <div class="blk"><span class="tab t6">老人价值</span><div class="box"><div class="hint">安全 / 自主 / 尊严 / 便利</div>
+            <input class="f" id="v-elder" placeholder="——"></div></div>
+          <div class="blk"><span class="tab t6">一线价值</span><div class="box"><div class="hint">负担 / 响应 / 服务质量</div>
+            <input class="f" id="v-staff" placeholder="——"></div></div>
+          <div class="blk"><span class="tab t6">机构 / 社区价值</span><div class="box"><div class="hint">成本 / 风险 / 管理能力</div>
+            <input class="f" id="v-org" placeholder="——"></div></div>
+          <div class="blk"><span class="tab tR">⚠ 潜在负面影响</span><div class="box" style="background:var(--reds);border:1.5px dashed var(--red)">
+            <div class="hint" style="color:var(--red)">依赖 / 隐私 / 不公平 / 新负担</div>
+            <textarea class="f" id="v-neg" rows="2" placeholder="—— 负面影响 + 治理机制 ——"></textarea></div></div>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px;font-weight:600;color:var(--green);margin-bottom:2px">试点指标｜至少选 3 项，填写基线、目标、周期与数据来源</div>
+          <table>
+            <tr><th style="width:24%">指标</th><th style="width:18%">当前基线</th><th style="width:18%">目标值</th><th>周期 / 数据来源</th></tr>
+            <tr><td><input id="mtr1-n" placeholder="——"></td><td><input id="mtr1-b" placeholder="——"></td><td><input id="mtr1-t" placeholder="——"></td><td><input id="mtr1-c" placeholder="——"></td></tr>
+            <tr><td><input id="mtr2-n" placeholder="——"></td><td><input id="mtr2-b" placeholder="——"></td><td><input id="mtr2-t" placeholder="——"></td><td><input id="mtr2-c" placeholder="——"></td></tr>
+            <tr><td><input id="mtr3-n" placeholder="——"></td><td><input id="mtr3-b" placeholder="——"></td><td><input id="mtr3-t" placeholder="——"></td><td><input id="mtr3-c" placeholder="——"></td></tr>
+          </table>
+        </div>
+
+        <div class="blk"><span class="tab t6">30 天试点</span><div class="box">
+          <div class="hint">地点 ____ 对象 / 人数 ____ 负责人 ____ 实施步骤 ____ 下一验证问题 ____</div>
+          <input class="f" id="pilot" placeholder="—— 30 天试点计划 ——"></div></div>
+
+        <div class="cond-row">
+          <div class="go"><div style="font-size:11.5px;font-weight:600;color:var(--green);margin-bottom:3px">继续条件</div>
+            <div class="hint" style="color:var(--green)">达到什么结果可以扩大？</div>
+            <input class="f" id="cond-go" placeholder="——"></div>
+          <div class="stop"><div style="font-size:11.5px;font-weight:600;color:var(--red);margin-bottom:3px">停止条件</div>
+            <div class="hint" style="color:var(--red)">伤害险情 / 关键漏报 / 未授权采集 / 接管失效 / 明确拒绝后仍采集</div>
+            <input class="f" id="cond-stop" placeholder="—— 一旦触发立即停止 ——"></div>
+        </div>
+
+        <div class="blk"><span class="tab t6">最终证据链</span><div class="box">
+          <div class="hint">用卡号串联：S-__ → T-__ → M-__ → A-__ / A-__。我们如何证明它真的有效？</div>
+          <input class="f" id="evidence" placeholder="—— 卡号串联 + 验证方法 ——"></div></div>
+      </div>
+    </section>
+
+  </div><!-- /zones -->
+
+  <!-- ═══════ PAGE FOOTER (black bar) ═══════ -->
+  <div class="page-foot">
+    <b>最终验收：</b>谁受益 · 凭什么 · AI 做什么 · 人做什么 · 失败怎么办 · 如何证明有效
+    <span style="opacity:.4;margin:0 12px">|</span>
+    由 <b>business-story-hook</b> skill 维护 · 讨论实时更新
+  </div>
+
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="lightbox" id="lightbox"><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function(){
+  var tip=document.getElementById('tip');
+  var current=null;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+  function clipped(el){
+    try{
+      var cs=getComputedStyle(el);
+      if(cs.display==='none'||cs.visibility==='hidden')return null;
+      var t=el.tagName;
+      if(t==='INPUT'||t==='TEXTAREA'){
+        var v=el.value||'';
+        if(!v.trim())v=el.getAttribute('placeholder')||'';
+        if(!v.trim())return null;
+        if(t==='INPUT'&&el.scrollWidth>el.clientWidth+2)return v;
+        if(t==='TEXTAREA'&&el.scrollHeight>el.clientHeight+2)return v;
+        return null;
+      }
+      var s=(el.innerText||el.textContent||'').trim();
+      if(!s)return null;
+      if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)return s;
+    }catch(e){}
+    return null;
+  }
+  function pos(e){
+    var tw=tip.offsetWidth,th=tip.offsetHeight;
+    var L=e.clientX+14,T=e.clientY+16;
+    if(L+tw>innerWidth-8)L=e.clientX-tw-14;
+    if(T+th>innerHeight-8)T=e.clientY-th-16;
+    L=Math.max(8,Math.min(L,innerWidth-tw-8));
+    T=Math.max(8,Math.min(T,innerHeight-th-8));
+    tip.style.left=L+'px';tip.style.top=T+'px';
+  }
+  document.addEventListener('mouseover',function(e){
+    var n=e.target;
+    for(var i=0;i<4&&n&&n!==document.body;i++,n=n.parentElement){
+      var c=clipped(n);
+      if(c){current=n;tip.innerHTML=esc(c);tip.classList.add('show');pos(e);return;}
+    }
+    current=null;tip.classList.remove('show');
+  });
+  document.addEventListener('mousemove',function(e){if(current)pos(e);});
+  document.addEventListener('mouseout',function(e){
+    if(current&&!current.contains(e.relatedTarget)){current=null;tip.classList.remove('show');}
+  });
+})();
+(function(){
+  var lb=document.getElementById('lightbox'),lbimg=document.getElementById('lb-img'),lbcap=document.getElementById('lb-cap');
+  var NAMES={'s-scene':'S · 老人情景故事','t-structure':'T · 任务结构图','m-moment':'M · 关键时刻介入','a-product-1':'A · 产品方案 1','a-product-2':'A · 产品方案 2','a-product-3':'A · 产品方案 3','a-product-4':'A · 产品方案 4'};
+  function openLB(el){
+    lbimg.src='images/'+el.getAttribute('data-slot')+'.png';
+    lbcap.textContent=(NAMES[el.getAttribute('data-slot')]||el.getAttribute('data-slot'))+'　·　点击空白处或按 Esc 关闭';
+    lb.classList.add('show');
+  }
+  [].slice.call(document.querySelectorAll('.vis[data-slot]')).forEach(function(el){
+    var src='images/'+el.getAttribute('data-slot')+'.png';
+    var im=new Image();
+    im.onload=function(){
+      el.style.backgroundImage='url('+src+')';
+      el.classList.add('loaded');
+      var drop=el.closest('.drop');
+      if(drop)drop.classList.add('has-vis');
+      el.addEventListener('click',function(ev){ev.stopPropagation();openLB(el);});
+    };
+    im.src=src;
+  });
+  lb.addEventListener('click',function(){lb.classList.remove('show');});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('show');});
+})();
+</script>
+</body>
+</html>

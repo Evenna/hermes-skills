@@ -1,0 +1,9 @@
+{
+  "last_report_path": "/root/.hermes/profiles/yiwen/logs/curator/20261126-181702",
+  "last_run_at": "2026-11-26T18:17:02.086023+00:00",
+  "last_run_duration_seconds": 601.602576,
+  "last_run_summary": "auto: 12 marked stale; llm: I've done the consolidation pass: **28 skills archived** (25 merged into umbrella skills, 3 pruned) and nothing was hard-deleted. Before moving anything I saved a full copy of the skills folder to `/tmp/curator_bak/full_skills_snapshot`.\n\n*…\narchived 28 skill(s):\n  • ascii-art → ascii-video\n  • blackboard-keyword-reveal-board → ai-kepu-oral-script\n  • design-md → claude-design\n  • discovering-agent-skills → hermes-agent\n  • future-design-lab-docs → static-page-github-pages\n  • github-issues → github-repo-management\n  • github-pr-workflow → github-repo-management\n  • js-content-array-slide-deck → static-page-github-pages\n  • large-file-transfer-remote → static-page-github-pages\n  • native-mcp → hermes-agent\n  … and 18 more\nfull report: hermes curator status\nkeep an umbrella stable: hermes curator pin ai-kepu-oral-script",
+  "last_run_summary_shown_at": null,
+  "paused": false,
+  "run_count": 25
+}
