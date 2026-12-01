@@ -1,6 +1,6 @@
 # Hermes Agent 技能库
 
-个人技能库快照，共 **63 个技能**，分布在 **18 个分类**。
+个人技能库快照，共 **62 个技能**，分布在 **18 个分类**。
 
 每个技能是一个目录，核心是 `SKILL.md`（YAML frontmatter + 步骤/pitfalls/验证），可附带 `references/`、`scripts/`、`templates/`、`assets/`。
 
@@ -8,7 +8,7 @@
 
 - [creative](#creative) — 32 个
 - [software-development](#software-development) — 6 个
-- [video](#video) — 4 个
+- [video](#video) — 3 个
 - [devops](#devops) — 3 个
 - [research](#research) — 3 个
 - [github](#github) — 2 个
@@ -79,7 +79,7 @@
 |---|---|---|
 | **gbro-collage-broll** | 将约 5 秒口播文稿、观点句或抽象概念做成高级 editorial halftone paper-collage / 半调纸拼贴 B-roll。用户说"collage b-roll""纸拼贴 b-roll""半调拼贴""拼贴风格配画面""用这段文稿做拼贴动画""gbro-collage-broll"，或希望把一句文稿转成拼贴视觉隐喻时，必须使用此 ski… | `video/gbro-collage-broll/` |
 | **kepu-video-maker** | Convert an article or topic into a short, engaging educational vertical video (科普短视频) under 2 minutes. Full pipeline: hook-driven script writing (<2min, no jargon), TTS (local Qw… | `video/kepu-video-maker/` |
-| **koubo-motion-edit** | 按分镜把口播做成横屏(1920×1080)或竖屏(1080×1920)动画成片（Skill ②）：上网找真实素材、 代码动画(确定性 seek 引擎 + puppeteer 逐帧渲染)、卡口播关键词、设计转场、配 BGM + 音效、 混音出 MP4、出分镜网页 + src。默认 FDE 暗色高级风。 触发语：「按分镜做成片」「做成横屏/竖屏动画」「像小豆… | `video/koubo-motion-edit/` |
+| **koubo-motion-edit** | 按分镜把口播做成横屏(1920×1080)或竖屏(1080×1920)动画成片（Skill ②）：上网找真实素材、 代码动画(确定性 seek 引擎 + puppeteer 逐帧渲染)、卡口播关键词、设计转场、配 BGM + 音效、 混音出 MP4、出分镜网页 + src。默认 FDE 暗色高级风。 触发语：「按分镜做成片」「做成横屏/竖屏动画」「像小豆… | 已迁到独立仓：[Evenna/koubo](https://github.com/Evenna/koubo) · `skills/koubo-motion-edit/` |
 | **talking-head-motion-edit** | 把真人口播视频（talking head）和 motion 动画合成一条片子：口播全屏/分屏/画中画/字在人身后/纯动画五种版式交替，动画只放在人物周围；含 DOM+CSS3D 逐帧渲染引擎、版式 QA、带逐镜分镜表的 GitHub Pages 交付页。用户说「口播视频剪辑/给口播配动画/我有口播要剪」时使用。 | `video/talking-head-motion-edit/` |
 
 ## devops
