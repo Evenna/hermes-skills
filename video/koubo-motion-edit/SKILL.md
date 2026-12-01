@@ -5,10 +5,15 @@ description: >
   代码动画(确定性 seek 引擎 + puppeteer 逐帧渲染)、卡口播关键词、设计转场、配 BGM + 音效、
   混音出 MP4、出分镜网页 + src。默认 FDE 暗色高级风。
   触发语：「按分镜做成片」「做成横屏/竖屏动画」「像小豆/FDE 那样剪」「配音乐音效」「做口播动画」。
-  上游分镜由 koubo-script-storyboard（Skill ①）产出。
+  只给口播稿时按内置分镜流程先出逐镜分镜，再做动画；已有口播稿和分镜则直接做动画。
 ---
 
 # 口播动画剪辑（Skill ②）
+
+## 输入与执行路径
+
+- **只有口播稿** → 读 [内置分镜规范](references/storyboard.md)，按原稿切镜、排时间，使用 [逐镜模板](templates/shot-card.md) 写出完整十一件套，并运行 `scripts/check_storyboard.py` 检查。已有录音时用实际口播卡点。保存分镜后，在同一次制作里进入动画环节。
+- **口播稿＋已有分镜** → 直接进入动画环节，沿用现有镜序、画面和卡点。遇到影响制作的缺项时在对应镜头补足。两条路径都必须遵守本文的抖音避让和文字避脸规则。
 
 ## ⚠ 当前分工（2026-11 用户定）
 流水线：①改稿（Skill ①）→ 她审阅并自己录口播 → 她把**录完的定稿**发回来 → ②我写分镜、做动画（本技能）→ **Codex 拿我的源码和她的口播视频对齐卡点、剪辑、发布** → ③发布包（social-publish-pack，可以由 Codex 跑）。
@@ -18,7 +23,7 @@ description: >
 - 交付前跑 `node dumpshots.js && node export_sync.js`，输出要求「有口播但没卡点的镜：0」。产物是 `sync.json`（给机器读）和 `sync.md`（给人看）。工程根目录要带 `HANDOFF.md`（new_project.sh 会自动拷进去）。
 - 交付形式：动画源码（不含大素材）放进口播工作台 `/root/koubo-studio/episodes/NN-slug/anim/`（规则见 koubo-script-storyboard 第 5 节第 0 条），只留她定稿的那一版。大素材、mp4 和可播放的 player 页推到 evans-home 的 `<slug>/src/`，再把链接写进 `build.py` 里该期的 extra，重建总览页后推送。附 player 预览页和无口播的预览 mp4（BGM、SFX 可以先带）。跟她说清楚：卡点是估算的，交给 Codex 按 HANDOFF 去对。
 - 只有她明确说「你直接出成片」时，才走下面第 5–6 节的完整混音合成。
-上游：`koubo-script-storyboard` 的分镜 md（11 件套）。没有分镜 → 先跑 Skill ①，**不许边做边编分镜**。
+分镜按上方「输入与执行路径」处理。只有稿子时，先完成并检查分镜，再写动画源码。
 已验证成片：横 FDE `/root/anim/v4/`（https://evenna.github.io/evans-home/fde-talk/）；
 竖 小豆 `/root/anim/v6/`（https://evenna.github.io/evans-home/xiaodou-fde/xiaodou.mp4，用户评「挺好的」）。
 老技能 `talking-head-motion-edit` 是本技能前身，细节 references 仍可查。
@@ -40,7 +45,7 @@ description: >
 
 ## 1. 建工程
 ```
-bash ~/.hermes/profiles/yiwen/skills/video/koubo-motion-edit/scripts/new_project.sh /root/anim/<slug> horiz   # 或 vert
+bash "<技能目录>/scripts/new_project.sh" "<工程目录>" horiz   # 竖屏用 vert
 ```
 - `templates/horiz/` = v4 引擎（1920×1080，含 shots.js 范例 29 镜）
 - `templates/vert/`  = v6 引擎（1080×1920，含 icons.js：lucide 图标 ICN / 氛围背景 ABG、FDE 毛玻璃组件 pill/card/ntf/phone）
