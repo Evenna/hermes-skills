@@ -1,9 +1,9 @@
 // 每镜 4 帧关键帧条（入场 / 1/3 / 2/3 / 出场前）→ strips/sNN_k.jpg，供详细分镜用
-const puppeteer = require('/root/node_modules/puppeteer'); const fs = require('fs');
+const { launch } = require('./chrome'); const fs = require('fs');
 const PART = +(process.argv[2] || 0), NP = +(process.argv[3] || 1);
 (async () => {
   fs.mkdirSync(__dirname + '/strips', { recursive: true });
-  const b = await puppeteer.launch({ headless: 'new', executablePath: '/root/.cache/puppeteer/chrome/linux-149.0.7827.22/chrome-linux64/chrome', args: ['--no-sandbox', '--allow-file-access-from-files', '--force-color-profile=srgb'] });
+  const b = await launch({ args: ['--force-color-profile=srgb'] });
   const p = await b.newPage(); await p.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 / 3 });
   await p.goto('file://' + __dirname + '/stage.html', { waitUntil: 'load' });
   const S = await p.evaluate(() => window.__shots);

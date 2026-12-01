@@ -10,12 +10,26 @@ description: >
 
 # 口播动画剪辑（Skill ②）
 
+## 环境（一次性，5 分钟）
+
+技能自带全部模板、字体（Anton / Bebas / JBM）、BGM 与常用音效，**不依赖任何本机路径**，整份拷走就能跑。
+
+```bash
+bash scripts/setup.sh     # puppeteer（自带 Chrome）+ numpy/Pillow + 检查 ffmpeg（要 libx264，没有就 pip install imageio-ffmpeg）
+```
+
+- 依赖：node ≥18、python 3.9+、ffmpeg（带 libx264）。系统 ffmpeg 缺 libx264 时脚本会自动改用 imageio-ffmpeg 自带的那份。
+- Chrome 路径由 setup.sh 写进 `.chrome-path`，所有脚本从这里读；要换浏览器就设 `CHROME_PATH`。
+- 发布目标写在工程根目录的 `koubo.config.json`（`new_project.sh` 自动生成）：`repo` 填 `用户名/仓库`，`sitePath` 填推上去的子目录名。token 三选一：环境变量 `GITHUB_TOKEN`、`~/.config/koubo/token`、先 `gh auth login`。`repo` 留空就只本地产出、不发布。
+
 ## 输入与执行路径
 
 - **只有口播稿** → 读 [内置分镜规范](references/storyboard.md)，按原稿切镜、排时间，使用 [逐镜模板](templates/shot-card.md) 写出完整十一件套，并运行 `scripts/check_storyboard.py` 检查。已有录音时用实际口播卡点。保存分镜后，在同一次制作里进入动画环节。
 - **口播稿＋已有分镜** → 直接进入动画环节，沿用现有镜序、画面和卡点。遇到影响制作的缺项时在对应镜头补足。两条路径都必须遵守本文的抖音避让和文字避脸规则。
 
 ## ⚠ 当前分工（2026-11 用户定）
+
+> 这一段是作者自己的流水线（谁改稿、谁录、谁合成），**别人用可以直接跳过**：把 `koubo.config.json` 的 `repo` 换成你自己的仓库就够。
 流水线：①改稿（Skill ①）→ 她审阅并自己录口播 → 她把**录完的定稿**发回来 → ②我写分镜、做动画（本技能）→ **Codex 拿我的源码和她的口播视频对齐卡点、剪辑、发布** → ③发布包（social-publish-pack，可以由 Codex 跑）。
 - 我**看不到口播视频**，时间都是按 4.4 字/秒估出来的。所以本技能的默认交付是「**带卡点标记的动画源码包**」，不是最终成片。混音、真人合成、封面都不归我做。
 - 每一镜必须写 `id` 和 `vo`（她定稿的原句），以及 `sync:[{w,t,type,note}]`。type 取 `hard` / `soft` / `pause` / `free`，含义见 `templates/HANDOFF.md`。
@@ -60,7 +74,7 @@ bash "<技能目录>/scripts/new_project.sh" "<工程目录>" horiz   # 竖屏�
 4. 口播：真人视频 → `talk/f0.jpg…`（截图占位）+ `cut0.png` 抠像（DEPTH 用）；真视频到位后按 v4 方式替换。
 5. 拿不到的画面 → 自制 UI（暗色后台/日志/卡片），**不画绿色字符雨**。
 6. 讲模型、论文、发布这类技术题材：原文页截图加关键句高亮、论文架构图、官网演示视频抽段，做法见 `references/real-source-material.md`。
-7. 新工程的 `audio/raw/` 是空的，音效和 BGM 从 `/root/anim/v6/audio/raw/` 用 `cp` 拷，不要软链接。
+7. `new_project.sh` 会把 `assets/audio/` 里的一小套 BGM（`m623`）和常用音效拷进 `audio/raw/`；要更多自己去 mixkit 下，扔进 `audio/raw/` 即可。**别用软链接**（软链接会让 Pages 整站部署失败）。
 
 ### 技术细节多的片子：三类画面都要有（2026-11-28 用户定）
 她的原话：「因为你要讲的一些技术细节会比较多，所以你除了去找很多真实的素材去捡进来以及关键字以外，你还要去专门去多做一点这种3D的动画效果去把这个背后的技术原理给讲清楚，这块也比较重要，你得把这个可能这种微3D的动画去做得好一点，能让人很直观的吧，背后的算法的技术原理搞明白」。
@@ -110,14 +124,16 @@ QA 必过：0 PAGEERR / 0 REQFAIL；帧数 = 总长×25；黑屏先 `window._err
 - 有真人口播音轨时：口播先 loudnorm 到 -16，再 sidechain 压 BGM。
 
 ## 6. 合成 & 交付
+```bash
+bash render_mp4.sh           # frames/ + audio/mix.wav → koubo.config.json 里的 mp4（自动挑带 libx264 的 ffmpeg）
+node strips.js               # 每镜 4 帧条 → strips/
+python3 page.py              # 分镜网页 → site/（每镜 4 帧条、字数语速、入/出转场、音效打点可试听）
+python3 publish.py           # 打包 site/ → 推到 koubo.config.json 的 <repo>/<sitePath>/
 ```
-FF=/root/yiwen/.venv/lib/python3.13/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2
-$FF -y -framerate 25 -i frames/%05d.jpg -i audio/mix.wav -c:v libx264 -b:v 20M -maxrate 20M -bufsize 40M -pix_fmt yuv420p \
-  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 320k -ar 48000 -shortest out.mp4
-```
-单文件 ≤50MB（超了降到 12–14M）。`node strips.js` 出每镜 4 帧条；`page.py` 出分镜网页（v6 详细版：每镜 4 帧条、字数语速、入/出转场、音效打点可试听；改 out 目录/标题/画幅文案/SFXN 音效名表）。
-交付页：evans-home 下 `<slug>/`，含 mp4 + 分镜页 + `src/`（代码、实际用到的压缩素材——fonts/fx/seq 必须是真文件不能是软链接，软链接会让 Pages 打包失败、连带全站其他页面一起挂、player.html、README），页面放「源代码」框。
-用户只要 skill/分析时不部署。推送 HOME=/root。汇报第一句「做完了 + 链接」，大白话。完事删 frames/ 省空间。
+- 单文件 ≤50MB（超了把 `videoBitrate` 降到 12M）。
+- 交付页含 mp4 + 分镜页 + `src/`（代码、压缩后的实际素材、必须真文件不能是软链接、player.html、README）。`publish.py` 推前会检查软链接，发现就报错退出。
+- Pages 首次要在仓库 Settings → Pages 选 `main` / root 开一次，之后每次 push 自动重建（1–3 分钟）。推完 `curl -sI <链接>` 见 200 再交付。
+- 用户只要 skill/分析时不部署。汇报第一句「做完了 + 链接」，大白话。完事删 frames/ 省空间。
 
 ## 禁止项（用户历史反馈汇总）
 - ❌ 绿色数据流、假黑客屏 → 真实后台风：暗色 UI、真字段、毛玻璃、轻 glow
@@ -135,5 +151,5 @@ $FF -y -framerate 25 -i frames/%05d.jpg -i audio/mix.wav -c:v libx264 -b:v 20M -
 - **GitHub Pages 构建失败**：真因是 src 里 `fonts`/`fx` 是指向 `../v3/` 的软链接 → Actions 打包 tar 报 `File removed before we read it` → 全站所有新提交都部署不了（别人的页面也 404）。拷 src 一律 `cp -rL`，推前 `find . -type l` 必须为空。查因：`actions/runs` → jobs → logs 搜 `##[error]`。体积也要控：预览 seq 每段抽 30 帧 480×270 q45（49 镜≈14MB），同步改 frames.js。building 常要 5–15 分钟。
 - cue.tsv 时间列是 `   1.90s` 格式（右对齐带 s），解析要 `.strip().rstrip('s')`。
 - 逐帧渲染很吃磁盘：4 分钟竖版约 6000 帧。开渲前 `df -h / /dev/shm` 看一眼。根盘紧张时把 `frames/` 放到 `/dev/shm`（内存盘，重启会丢，只放能重新生成的东西），一期渲完、编码、删帧，再渲下一期。`/root/anim/` 下的旧工程是她以前片子的源码，不要为了腾空间去删。
-- 模板脚本里有写死的东西，用前先改：`page.py` 的输出目录是 `/root/evans-home/xiaodou-fde`；`mix.py` 的 ffmpeg 路径是写死的（系统的在 `/usr/bin/ffmpeg`）。其他写死项用到时再查，查到了补进 `references/vert-engine-cheatsheet.md`。
-- puppeteer Chrome：`/root/.cache/puppeteer/chrome/linux-149.0.7827.22/chrome-linux64/chrome`。
+- 脚本里已经没有写死的路径了：`page.py` 默认输出 `./site`（`--out` 改），`mix.py` 用 PATH 里的 ffmpeg 或 `FFMPEG` 环境变量，Chrome 从 `.chrome-path` / `CHROME_PATH` 读。发现新的写死项就补进 `references/vert-engine-cheatsheet.md` 并改掉。
+- puppeteer 的 Chrome：找不到就重跑 `bash scripts/setup.sh` 重写 `.chrome-path`，或 `CHROME_PATH=/path/to/chrome node render.js stills`。

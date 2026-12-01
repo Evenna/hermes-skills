@@ -272,7 +272,7 @@ window.__init = () => {
   hud.ch = stage.querySelector("#h_ch"); hud.id = stage.querySelector("#h_id"); hud.tc = stage.querySelector("#h_tc");
   layout();
   const U = SHOTS.map((s, i) => { mount(i); return { ...ctx.used, win: s.win || "" }; }); cur = -1;
-  window.__shots = SHOTS.map((s, i) => ({ i, id: s.id || "S" + String(i + 1).padStart(2, "0"), sync: s.sync || [], t0: T0[i], dur: s.dur, vo: s.vo || "", ch: s.ch || "", mode: s.mode || "", D: s.D || [], S: s.S || "", N: s.N || "", snd: s.snd || "", tin: s.tin || "cut", L: s.L || "", K: s.K || [], A: s.A || [], T: s.T || "", tip: s.tip || "", src: s.src || "", U: U[i] }));
+  window.__shots = SHOTS.map((s, i) => ({ i, id: s.id || "S" + String(i + 1).padStart(2, "0"), sync: s.sync || [], t0: T0[i], dur: s.dur, vo: s.vo || "", ch: s.ch || "", mode: s.mode || "", D: s.D || [], S: s.S || "", N: s.N || "", snd: s.snd || "", tin: s.tin || "cut", L: s.L || "", K: s.K || [], A: s.A || [], T: s.T || "", tip: s.tip || "", src: s.src || "", bgm: s.bgm || "", U: U[i] }));
 };
 window.E = E; window.ev = ev; window.noise = noise;
 })();

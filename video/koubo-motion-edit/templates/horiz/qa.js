@@ -1,6 +1,6 @@
-const puppeteer = require('/root/node_modules/puppeteer');
+const { launch } = require('./chrome');
 (async () => {
-  const b = await puppeteer.launch({ headless: 'new', executablePath: '/root/.cache/puppeteer/chrome/linux-149.0.7827.22/chrome-linux64/chrome', args: ['--no-sandbox','--allow-file-access-from-files'] });
+  const b = await launch({ args: [] });
   const p = await b.newPage(); p.on('pageerror', e => console.log('PAGEERR', e.message)); p.on('requestfailed', r => console.log('REQFAIL', r.url())); await p.setViewport({ width: 1920, height: 1080 });
   await p.goto('file://' + __dirname + '/stage.html', { waitUntil: 'load' });
   const shots = await p.evaluate(() => __shots);

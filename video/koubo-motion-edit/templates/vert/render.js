@@ -1,12 +1,11 @@
-const puppeteer = require('/root/node_modules/puppeteer');
+const { launch } = require('./chrome');
 const fs = require('fs');
 const FPS = 25, MODE = process.argv[2] || 'stills';
 const PART = +(process.argv[3] || 0), NP = +(process.argv[4] || 1);
 (async () => {
   const dir = MODE === 'stills' ? __dirname + '/stills' : __dirname + '/frames';
   fs.mkdirSync(dir, { recursive: true });
-  const b = await puppeteer.launch({ headless: 'new', protocolTimeout: 600000, executablePath: '/root/.cache/puppeteer/chrome/linux-149.0.7827.22/chrome-linux64/chrome',
-    args: ['--no-sandbox', '--allow-file-access-from-files', '--force-color-profile=srgb', '--font-render-hinting=none', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] });
+  const b = await launch({ protocolTimeout: 600000, args: ['--enable-gpu-rasterization', '--ignore-gpu-blocklist'] });
   const p = await b.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.setViewport({ width: 1080, height: 1920 });

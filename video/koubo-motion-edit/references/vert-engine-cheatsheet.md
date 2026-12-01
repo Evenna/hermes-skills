@@ -38,7 +38,7 @@ CSS 变量：`--bg #0D0E11`、`--fg #F2EDE4`、`--paper #16181D`、`--coral #E56
 组件类：`pill(.t/.y/.g/.s/.o) card cardn panel phn app ntf stamp line dash dot box hl hlc abg`。
 
 ## v6 的窗口常量和小工具
-下面这些抄自 `/root/anim/v6/shots1.js`。`tw` 的函数体这里没记，从那个文件里拷。
+下面这些抄自竖版模板（`templates/vert/`）和 `templates/horiz/shots.v4-reference.js`。`tw` 的函数体这里没记，从模板里拷。
 ```js
 const RF={x:0,y:0,w:1080,h:1920,r:0,z:1,fx:540,fy:960,px:540,py:960};
 const RZ={...RF,z:1.22,fx:505,fy:620,px:540,py:700};
@@ -57,7 +57,7 @@ const SLAM=a=>({s:[[a,1.5],[a+.28,1,"snap"]],o:[[a,0],[a+.05,1,"lin"]]});
 - LOW：`c.talk(tw(RF,RB,0,.6))`；上半屏 y −560…−340 放图解
 
 占位人像 `talk/f0.jpg`（亮背景）：头顶 y≈340，眼 y≈880，下巴 y≈1200，脸 x≈250–850。全屏口播时字不要落在 y 340–1250。
-04 工程（`/root/anim/loop`）的 `talk/` 里只有 `f0.jpg`、`cut0.png`、`cutl0.png`，所以 `c.talk` 的 `img` 只能填 0。
+`talk/` 里每套口播素材是 `f0.jpg`（占位截图）+ `cut0.png`（抠像）+ `cutl0.png`，所以 `c.talk` 的 `img` 填 0；换第二套就填 1。
 
 ## 配套脚本
 - `render.js stills`：每镜取 `t0 + min(dur×.72, dur−.35)` 一帧 → `stills/sNN.jpg`。
@@ -65,8 +65,8 @@ const SLAM=a=>({s:[[a,1.5],[a+.28,1,"snap"]],o:[[a,0],[a+.05,1,"lin"]]});
 - `qa.js`：每镜在 `t0+dur−.4` 查文字出界（left<60、right>1020、top<150、bottom>1770）和重叠。
 - `strips.js PART NP`：每镜 4 帧（.12 / .38 / .64 / .9）→ `strips/sNN_k.jpg`。
 - `mix.py`：BGM + 按 `c.sfx` 打点 → `audio/mix.wav` + `audio/cue.tsv`。脚本里的 ffmpeg 路径是写死的；系统的在 `/usr/bin/ffmpeg`。
-- `page.py`：输出目录写死为 `/root/evans-home/xiaodou-fde`，用前要改；依赖 `audio/cue.tsv`、`stills/sNN.jpg`、`strips/sNN_0–3.jpg`。
+- `page.py`：默认输出到工程里的 `site/`，用 `--out` 改；依赖 `audio/cue.tsv`、`stills/sNN.jpg`、`strips/sNN_0–3.jpg`。
 - `check_storyboard.py 分镜.md [--curl]`（在 koubo-script-storyboard 里）：卡标题格式 `### #07｜00:21.4–00:25.0｜3.6s｜DEPTH｜入:push 出:cut`，各项写 `N. **名**：`。报错项：缺项、时间码不连续、语速 >5 字/s。警告项：关键帧 <3、字卡 >12 字、同版式连用、FULL >20%。
 
 ## 音效
-新工程的 `audio/raw/` 是空的。库在 `/root/anim/v6/audio/raw/`（BGM `m134 m162 m175 m440 m623`，音效 `s1031 … s946`，转场 swoosh 是 `s1464`）。用 `cp` 拷，不要软链接，软链接推到 Pages 会让全站部署失败。
+`new_project.sh` 会把 `assets/audio/` 里的一小套（BGM `m623` + 常用音效 `s1125 s2568 s2182 s1120 s2354 s2303 s2300 s1464 s2299 s2946 s2867 …`）拷进 `audio/raw/`。要更多自己去 mixkit 下，扔进 `audio/raw/` 即可；别用软链接，软链接推到 Pages 会让整站部署失败。

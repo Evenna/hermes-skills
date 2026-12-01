@@ -1,0 +1,12 @@
+{
+  "name": "koubo-motion-edit",
+  "private": true,
+  "description": "口播稿 → 横/竖屏代码动画成片（确定性 seek 引擎 + puppeteer 逐帧渲染）",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "new": "bash scripts/new_project.sh"
+  },
+  "dependencies": {
+    "puppeteer": "^25.1.0"
+  }
+}
