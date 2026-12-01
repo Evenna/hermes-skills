@@ -18,7 +18,7 @@ function chromePath() {
   for (const f of [path.join(__dirname, '.chrome-path'), path.join(__dirname, '..', '.chrome-path')]) {
     try { const p = fs.readFileSync(f, 'utf8').trim(); if (p && fs.existsSync(p)) return p; } catch (e) {}
   }
-  try { const p = puppeteer.executablePath(); if (p && fs.existsSync(p)) return p; } catch (e) {}
+  try { const p = puppeteer.executablePath(); if (typeof p === 'string' && fs.existsSync(p)) return p; } catch (e) {}
   for (const c of ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
                    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']) if (fs.existsSync(c)) return c;
   return null;

@@ -8,13 +8,15 @@ command -v node >/dev/null || { echo "✗ 缺 node（需 ≥18）。装完再来
 echo "→ npm i puppeteer（首次会下载 Chrome，约 150MB）"
 npm i --no-audit --no-fund --loglevel=error puppeteer@25 2>/dev/null || npm i --no-audit --no-fund puppeteer
 echo "→ 确保 Chrome 就位"
-npx --yes puppeteer browsers install chrome >/dev/null 2>&1 || true
-CHROME=$(node -e "try{console.log(require('puppeteer').executablePath())}catch(e){}" 2>/dev/null || true)
+CHROME=$(node -e "const p=require('puppeteer');Promise.resolve(p.executablePath()).then(x=>console.log(x)).catch(()=>{})" 2>/dev/null | tail -1)
+if [ -z "$CHROME" ] || [ ! -f "$CHROME" ]; then
+  CHROME=$(npx --yes puppeteer browsers install chrome 2>/dev/null | tail -1 | awk '{print $2}')
+fi
 if [ -n "$CHROME" ] && [ -f "$CHROME" ]; then
   printf '%s' "$CHROME" > "$S/.chrome-path"
   echo "✓ Chrome: $CHROME（已记进 .chrome-path）"
 else
-  echo "⚠ puppeteer 没找到 Chrome。装系统的 chromium 再跑一次，或设 CHROME_PATH=/path/to/chrome"
+  echo "⚠ 没装上 Chrome（网络被挡？）。装系统的 chromium，或设 CHROME_PATH=/path/to/chrome 再跑。"
 fi
 node -e "console.log('✓ puppeteer', require('puppeteer/package.json').version)"
 python3 -c "import numpy, PIL" 2>/dev/null && echo "✓ python numpy + Pillow" || {
